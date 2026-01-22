@@ -3,6 +3,7 @@
 
 #include "Walnut/Image.h"
 #include "Walnut/Random.h"
+#include "Walnut/Timer.h"
 using namespace Walnut;
 class ExampleLayer : public Walnut::Layer
 {
@@ -10,6 +11,7 @@ public:
 	virtual void OnUIRender() override
 	{
 		ImGui::Begin("Settings");
+		ImGui::Text("Last Render %.3fms", m_LastRenderTime);
 		if (ImGui::Button("Render"))
 		{
 			Render();
@@ -23,9 +25,11 @@ public:
 			ImGui::Image(m_Image->GetDescriptorSet(), { (float)m_Image->GetWidth(),(float)m_Image->GetHeight() });
 		ImGui::End();
 		ImGui::PopStyleVar();
+		Render();
 	}
 	void Render()
 	{
+		Timer timer;
 		if (!m_Image || m_ViewportWidth != m_Image->GetWidth() || m_ViewportHeight != m_Image->GetHeight())
 		{
 			m_Image = std::make_shared<Image>(m_ViewportWidth, m_ViewportHeight,ImageFormat::RGBA);
@@ -38,12 +42,16 @@ public:
 			m_ImageData[i] |= 0xff0000000;
 		}
 		m_Image->SetData(m_ImageData);
+		m_LastRenderTime = timer.ElapsedMillis();
 	}
 private:
 	std::shared_ptr<Walnut::Image> m_Image;
+	//Walnut::Image* m_Image = nullptr;
+	uint32_t* m_ImageData = nullptr;
 	uint32_t m_ViewportWidth = 0;
 	uint32_t m_ViewportHeight = 0;
-	uint32_t* m_ImageData = nullptr;
+	
+	float m_LastRenderTime = 0;
 };
 
 Walnut::Application* Walnut::CreateApplication(int argc, char** argv)
