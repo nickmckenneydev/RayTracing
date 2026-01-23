@@ -41,6 +41,7 @@ public:
 			m_ImageData[i]  = Random::UInt();
 			m_ImageData[i] |= 0xff0000000;
 		}
+		//test test
 		m_Image->SetData(m_ImageData);
 		m_LastRenderTime = timer.ElapsedMillis();
 	}
